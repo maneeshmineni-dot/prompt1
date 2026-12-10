@@ -1,7 +1,10 @@
 import type { Request, Response, NextFunction } from 'express';
+import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { store } from '../store.js';
 import type { UserRole } from '../types.js';
+
+const EPHEMERAL_DEV_SECRET = crypto.randomBytes(32).toString('hex');
 
 export interface AuthPayload {
   userId: string;
@@ -19,7 +22,12 @@ declare global {
 }
 
 export function getJwtSecret(): string {
-  return process.env.JWT_SECRET || 'reclaim-ai-dev-secret-change-in-production';
+  const configured = process.env.JWT_SECRET?.trim();
+  if (configured && configured.length >= 16) return configured;
+  if (process.env.NODE_ENV === 'production' && !process.env.VERCEL) {
+    throw new Error('JWT_SECRET environment variable (min 16 chars) is required in production.');
+  }
+  return configured || EPHEMERAL_DEV_SECRET;
 }
 
 export async function requireAuth(req: Request, res: Response, next: NextFunction) {

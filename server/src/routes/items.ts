@@ -174,6 +174,10 @@ router.post('/', requireAuth, upload.array('images', 5), async (req, res) => {
       res.status(400).json({ error: 'Type, title, category, description, and location are required.' });
       return;
     }
+    if (title.trim().length > 160 || description.trim().length > 2000) {
+      res.status(400).json({ error: 'Title (max 160 chars) or description (max 2000 chars) exceeds limit.' });
+      return;
+    }
 
     const files = (req.files as Express.Multer.File[]) || [];
     const imageUrls: string[] = [];

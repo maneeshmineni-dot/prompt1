@@ -39,18 +39,24 @@ app.use((_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
   next();
 });
 
-// Lightweight brute-force protection for auth endpoints
+// Lightweight brute-force protection for auth endpoints with bounded memory
 const authAttempts = new Map<string, { count: number; resetAt: number }>();
 app.use('/api/auth', (req, res, next) => {
   if (process.env.NODE_ENV === 'test' || req.method !== 'POST') {
     next();
     return;
   }
-  const ip = req.ip || 'unknown';
   const now = Date.now();
+  if (authAttempts.size > 1000) {
+    for (const [key, val] of authAttempts.entries()) {
+      if (val.resetAt < now) authAttempts.delete(key);
+    }
+  }
+  const ip = req.ip || 'unknown';
   const entry = authAttempts.get(ip);
   if (!entry || entry.resetAt < now) {
     authAttempts.set(ip, { count: 1, resetAt: now + 60_000 });
@@ -65,8 +71,9 @@ app.use('/api/auth', (req, res, next) => {
   next();
 });
 
-app.use(cors());
-app.use(express.json({ limit: '10mb' }));
+const allowedOrigins = process.env.CORS_ORIGIN?.split(',').map((o) => o.trim()).filter(Boolean);
+app.use(cors({ origin: allowedOrigins && allowedOrigins.length > 0 ? allowedOrigins : true }));
+app.use(express.json({ limit: '1mb' }));
 app.use('/uploads', express.static(path.resolve(process.cwd(), 'uploads')));
 app.use(async (_req, _res, next) => {
   await ensureInitialized();

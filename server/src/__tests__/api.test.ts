@@ -27,9 +27,11 @@ after(async () => {
 });
 
 describe('ReclaimAI REST API & RBAC', () => {
-  it('GET /api/health returns ok status and modes', async () => {
+  it('GET /api/health returns ok status, modes, and security headers', async () => {
     const res = await fetch(`${baseUrl}/api/health`);
     assert.equal(res.status, 200);
+    assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(res.headers.get('x-frame-options'), 'DENY');
     const body = (await res.json()) as { status: string; aiMode: string; dbMode: string };
     assert.equal(body.status, 'ok');
     assert.ok(['mock', 'gemini'].includes(body.aiMode));

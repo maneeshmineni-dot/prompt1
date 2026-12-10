@@ -87,7 +87,7 @@ export function NotificationsPage({
                   </div>
                   <p className="mt-1 text-xs text-slate-600">{n.message}</p>
                 </div>
-                <span className="text-[11px] text-slate-400 shrink-0">{new Date(n.created_at).toLocaleDateString()}</span>
+                <span className="text-[11px] text-slate-500 shrink-0">{new Date(n.created_at).toLocaleDateString()}</span>
               </div>
             </button>
           ))}

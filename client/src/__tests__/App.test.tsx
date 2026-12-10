@@ -3,6 +3,8 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { AuthScreen } from '../components/AuthScreen';
 import { Layout } from '../components/Layout';
 import { AiMatchCenterPage } from '../pages/AiMatchCenterPage';
+import { BrowseItemsPage } from '../pages/BrowseItemsPage';
+import { NotificationsPage } from '../pages/NotificationsPage';
 import type { User } from '../types';
 
 const mockUser: User = {
@@ -128,5 +130,47 @@ describe('ReclaimAI Frontend & Accessibility', () => {
     expect(bars.length).toBe(5);
     expect(bars[0]).toHaveAttribute('aria-valuenow', '92');
     expect(bars[1]).toHaveAttribute('aria-valuenow', '95');
+  });
+
+  it('BrowseItemsPage provides accessible filter toggle buttons and search input', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => ({ items: [] }),
+    } as Response);
+
+    render(<BrowseItemsPage />);
+
+    const lostBtn = screen.getByRole('button', { name: /lost items/i });
+    expect(lostBtn).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(lostBtn);
+    await waitFor(() => {
+      expect(lostBtn).toHaveAttribute('aria-pressed', 'true');
+    });
+    expect(screen.getByLabelText(/search items or locations/i)).toBeInTheDocument();
+  });
+
+  it('NotificationsPage renders keyboard-accessible notification buttons', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        notifications: [
+          {
+            id: 'ntf-1',
+            type: 'match_found',
+            title: '94% AI Match Found',
+            message: 'Review in AI Match Center',
+            link: '/matches',
+            is_read: false,
+            created_at: new Date().toISOString(),
+          },
+        ],
+      }),
+    } as Response);
+
+    render(<NotificationsPage onNavigate={vi.fn()} onRefreshCount={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /94% ai match found/i })).toBeInTheDocument();
+    });
   });
 });

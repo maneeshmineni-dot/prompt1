@@ -1,16 +1,29 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { apiFetch, getToken, setToken } from './lib/api';
 import { AuthScreen } from './components/AuthScreen';
 import { Layout } from './components/Layout';
-import { HomeDashboard } from './pages/HomeDashboard';
-import { ReportItemPage } from './pages/ReportItemPage';
-import { BrowseItemsPage } from './pages/BrowseItemsPage';
-import { AiMatchCenterPage } from './pages/AiMatchCenterPage';
-import { NotificationsPage } from './pages/NotificationsPage';
-import { MyReportsPage } from './pages/MyReportsPage';
-import { VerificationCenterPage } from './pages/VerificationCenterPage';
-import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import type { AiMode, NotificationItem, PageKey, User } from './types';
+
+const HomeDashboard = lazy(() => import('./pages/HomeDashboard').then((m) => ({ default: m.HomeDashboard })));
+const ReportItemPage = lazy(() => import('./pages/ReportItemPage').then((m) => ({ default: m.ReportItemPage })));
+const BrowseItemsPage = lazy(() => import('./pages/BrowseItemsPage').then((m) => ({ default: m.BrowseItemsPage })));
+const AiMatchCenterPage = lazy(() => import('./pages/AiMatchCenterPage').then((m) => ({ default: m.AiMatchCenterPage })));
+const NotificationsPage = lazy(() => import('./pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage })));
+const MyReportsPage = lazy(() => import('./pages/MyReportsPage').then((m) => ({ default: m.MyReportsPage })));
+const VerificationCenterPage = lazy(() =>
+  import('./pages/VerificationCenterPage').then((m) => ({ default: m.VerificationCenterPage }))
+);
+const AdminDashboardPage = lazy(() =>
+  import('./pages/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage }))
+);
+
+function PageLoader() {
+  return (
+    <div role="status" aria-live="polite" className="py-16 text-center text-sm font-medium text-slate-500">
+      Loading view...
+    </div>
+  );
+}
 
 export function App() {
   const [user, setUser] = useState<User | null>(null);
@@ -65,7 +78,7 @@ export function App() {
 
   if (authChecking) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-sm font-medium text-slate-500">
+      <div role="status" aria-live="polite" className="min-h-screen flex items-center justify-center bg-slate-50 text-sm font-medium text-slate-600">
         Loading ReclaimAI...
       </div>
     );
@@ -88,17 +101,19 @@ export function App() {
       }}
       onLogout={handleLogout}
     >
-      {activePage === 'dashboard' && <HomeDashboard onNavigate={setActivePage} />}
-      {activePage === 'report-lost' && <ReportItemPage mode="lost" onNavigate={setActivePage} />}
-      {activePage === 'report-found' && <ReportItemPage mode="found" onNavigate={setActivePage} />}
-      {activePage === 'browse' && <BrowseItemsPage />}
-      {activePage === 'matches' && <AiMatchCenterPage onNavigate={setActivePage} />}
-      {activePage === 'notifications' && (
-        <NotificationsPage onNavigate={setActivePage} onRefreshCount={loadNotificationsCount} />
-      )}
-      {activePage === 'my-reports' && <MyReportsPage />}
-      {activePage === 'verification' && <VerificationCenterPage user={user} />}
-      {activePage === 'admin' && user.role === 'admin' && <AdminDashboardPage />}
+      <Suspense fallback={<PageLoader />}>
+        {activePage === 'dashboard' && <HomeDashboard onNavigate={setActivePage} />}
+        {activePage === 'report-lost' && <ReportItemPage mode="lost" onNavigate={setActivePage} />}
+        {activePage === 'report-found' && <ReportItemPage mode="found" onNavigate={setActivePage} />}
+        {activePage === 'browse' && <BrowseItemsPage />}
+        {activePage === 'matches' && <AiMatchCenterPage onNavigate={setActivePage} />}
+        {activePage === 'notifications' && (
+          <NotificationsPage onNavigate={setActivePage} onRefreshCount={loadNotificationsCount} />
+        )}
+        {activePage === 'my-reports' && <MyReportsPage />}
+        {activePage === 'verification' && <VerificationCenterPage user={user} />}
+        {activePage === 'admin' && user.role === 'admin' && <AdminDashboardPage />}
+      </Suspense>
     </Layout>
   );
 }

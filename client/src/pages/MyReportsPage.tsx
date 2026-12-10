@@ -6,6 +6,7 @@ import type { ItemReport } from '../types';
 
 export function MyReportsPage() {
   const [items, setItems] = useState<ItemReport[]>([]);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   async function load() {
@@ -23,8 +24,8 @@ export function MyReportsPage() {
   }, []);
 
   async function handleDelete(id: string) {
-    if (!confirm('Delete this report?')) return;
     await apiFetch(`/api/items/${id}`, { method: 'DELETE' });
+    setConfirmDeleteId(null);
     await load();
   }
 
@@ -74,15 +75,34 @@ export function MyReportsPage() {
                     <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 capitalize">
                       {item.status.replace('_', ' ')}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(item.id)}
-                      aria-label={`Delete report ${item.title}`}
-                      className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition"
-                      title="Delete report"
-                    >
-                      <Trash2 className="h-4 w-4" aria-hidden="true" />
-                    </button>
+                    {confirmDeleteId === item.id ? (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(item.id)}
+                          className="rounded-lg bg-rose-600 text-white px-2.5 py-1 text-xs font-semibold hover:bg-rose-700"
+                        >
+                          Confirm
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(item.id)}
+                        aria-label={`Delete report ${item.title}`}
+                        className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition"
+                        title="Delete report"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    )}
                   </div>
                 </div>
 

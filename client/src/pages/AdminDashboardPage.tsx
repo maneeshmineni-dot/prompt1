@@ -38,6 +38,7 @@ interface AdminOverview {
 export function AdminDashboardPage() {
   const [data, setData] = useState<AdminOverview | null>(null);
   const [tab, setTab] = useState<'claims' | 'users' | 'agents' | 'audit'>('claims');
+  const [notesMap, setNotesMap] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
 
   async function load() {
@@ -55,7 +56,7 @@ export function AdminDashboardPage() {
   }, []);
 
   async function handleDecision(verId: string, decision: 'approve' | 'reject') {
-    const notes = prompt(`Enter optional admin notes for ${decision}:`) || '';
+    const notes = notesMap[verId]?.trim() || '';
     await apiFetch(`/api/admin/verifications/${verId}/decision`, {
       method: 'POST',
       body: JSON.stringify({ decision, notes }),
@@ -160,13 +161,21 @@ export function AdminDashboardPage() {
               </div>
 
               {v.status === 'flagged_for_admin' && (
-                <div className="flex justify-end gap-3 pt-2">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-3 pt-2">
+                  <input
+                    type="text"
+                    aria-label={`Admin decision notes for ${v.lost_title}`}
+                    value={notesMap[v.id] || ''}
+                    onChange={(e) => setNotesMap((prev) => ({ ...prev, [v.id]: e.target.value }))}
+                    placeholder="Optional admin decision notes..."
+                    className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
                   <button
                     type="button"
                     onClick={() => handleDecision(v.id, 'reject')}
                     className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 px-4 py-2 text-xs font-semibold hover:bg-rose-100"
                   >
-                    <XCircle className="h-4 w-4" />
+                    <XCircle className="h-4 w-4" aria-hidden="true" />
                     Reject Claim
                   </button>
                   <button
@@ -174,7 +183,7 @@ export function AdminDashboardPage() {
                     onClick={() => handleDecision(v.id, 'approve')}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 text-white px-4 py-2 text-xs font-semibold hover:bg-emerald-700"
                   >
-                    <CheckCircle className="h-4 w-4" />
+                    <CheckCircle className="h-4 w-4" aria-hidden="true" />
                     Approve &amp; Initiate Recovery
                   </button>
                 </div>
