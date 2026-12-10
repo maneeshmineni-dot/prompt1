@@ -192,8 +192,14 @@ router.post('/', requireAuth, upload.array('images', 5), async (req, res) => {
 
     const itemId = `itm-${type}-${crypto.randomUUID().slice(0, 6)}`;
     const now = new Date().toISOString();
-    const lat = Number(latitude) || 37.8719;
-    const lng = Number(longitude) || -122.2595;
+    const lat = Number(latitude);
+    const lng = Number(longitude);
+    const safeLat = Number.isFinite(lat) && lat >= -90 && lat <= 90 ? lat : 37.8719;
+    const safeLng = Number.isFinite(lng) && lng >= -180 && lng <= 180 ? lng : -122.2595;
+    if (occurred_at && Number.isNaN(Date.parse(occurred_at))) {
+      res.status(400).json({ error: 'Invalid occurred_at date format.' });
+      return;
+    }
     const occurredIso = occurred_at ? new Date(occurred_at).toISOString() : now;
     const aiMode = getAiMode();
 
@@ -213,8 +219,8 @@ router.post('/', requireAuth, upload.array('images', 5), async (req, res) => {
       storage_location: storage_location?.trim(),
       images: imageUrls,
       location_name: location_name.trim(),
-      latitude: lat,
-      longitude: lng,
+      latitude: safeLat,
+      longitude: safeLng,
       occurred_at: occurredIso,
       status: 'open',
       ai_mode: aiMode,

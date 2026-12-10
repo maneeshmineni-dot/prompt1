@@ -23,6 +23,10 @@ router.post('/register', async (req, res) => {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      res.status(400).json({ error: 'Please provide a valid email address.' });
+      return;
+    }
     const existing = await store.findUserByEmail(normalizedEmail);
     if (existing) {
       res.status(409).json({ error: 'An account with this email already exists.' });
