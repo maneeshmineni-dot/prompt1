@@ -1,17 +1,28 @@
-import { DatabaseSync } from 'node:sqlite';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import fs from 'node:fs';
 import bcrypt from 'bcryptjs';
 
+const require = createRequire(import.meta.url);
 const BASE_DIR = process.env.VERCEL ? '/tmp' : process.cwd();
 const DATA_DIR = path.resolve(BASE_DIR, 'data');
 const UPLOADS_DIR = path.resolve(BASE_DIR, 'uploads');
 
-if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+// Lazy-loaded SQLite instance so `node:sqlite` is never imported when Supabase is active
+let _db: { exec: (sql: string) => void; prepare: (sql: string) => any } | null = null;
 
-const DB_PATH = path.join(DATA_DIR, 'reclaim.db');
-export const db = new DatabaseSync(DB_PATH);
+export const db = new Proxy({} as { exec: (sql: string) => void; prepare: (sql: string) => any }, {
+  get(_target, prop) {
+    if (!_db) {
+      if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+      if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+      const { DatabaseSync } = require('node:sqlite');
+      _db = new DatabaseSync(path.join(DATA_DIR, 'reclaim.db'));
+    }
+    const val = (_db as Record<string | symbol, unknown>)[prop];
+    return typeof val === 'function' ? val.bind(_db) : val;
+  },
+});
 
 export function initDatabase() {
   db.exec(`
