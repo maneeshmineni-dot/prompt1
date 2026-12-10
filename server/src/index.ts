@@ -34,6 +34,37 @@ function ensureInitialized(): Promise<void> {
 const app = express();
 const PORT = Number(process.env.PORT) || 4000;
 
+// Security headers
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+
+// Lightweight brute-force protection for auth endpoints
+const authAttempts = new Map<string, { count: number; resetAt: number }>();
+app.use('/api/auth', (req, res, next) => {
+  if (process.env.NODE_ENV === 'test' || req.method !== 'POST') {
+    next();
+    return;
+  }
+  const ip = req.ip || 'unknown';
+  const now = Date.now();
+  const entry = authAttempts.get(ip);
+  if (!entry || entry.resetAt < now) {
+    authAttempts.set(ip, { count: 1, resetAt: now + 60_000 });
+    next();
+    return;
+  }
+  if (entry.count >= 30) {
+    res.status(429).json({ error: 'Too many authentication attempts. Please try again in a minute.' });
+    return;
+  }
+  entry.count += 1;
+  next();
+});
+
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 app.use('/uploads', express.static(path.resolve(process.cwd(), 'uploads')));

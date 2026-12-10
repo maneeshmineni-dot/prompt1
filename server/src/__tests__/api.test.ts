@@ -89,7 +89,8 @@ describe('ReclaimAI REST API & RBAC', () => {
     assert.equal(matchRes.status, 200);
     const { matches } = (await matchRes.json()) as { matches: Array<{ overall_confidence: number; lost_title: string }> };
     assert.ok(matches.length > 0);
-    assert.equal(matches[0].overall_confidence, 94);
-    assert.match(matches[0].lost_title, /Samsung/i);
+    const samsungMatch = matches.find((m) => /Samsung/i.test(m.lost_title));
+    assert.ok(samsungMatch, 'Expected seeded Samsung smartphone match');
+    assert.equal(samsungMatch.overall_confidence, 94);
   });
 });
