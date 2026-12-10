@@ -15,7 +15,7 @@ import type {
   VerificationQuestion,
 } from '../types.js';
 
-const UPLOADS_DIR = path.resolve(process.cwd(), 'uploads');
+const UPLOADS_DIR = path.resolve(process.env.VERCEL ? '/tmp' : process.cwd(), 'uploads');
 
 export function getAiMode(): AiMode {
   const key = process.env.GEMINI_API_KEY?.trim();
