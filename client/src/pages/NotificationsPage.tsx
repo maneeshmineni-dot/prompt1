@@ -71,24 +71,25 @@ export function NotificationsPage({
       ) : (
         <div className="space-y-3">
           {notifications.map((n) => (
-            <div
+            <button
               key={n.id}
+              type="button"
               onClick={() => markRead(n.id, n.link)}
-              className={`cursor-pointer rounded-2xl border p-4 transition ${
+              className={`w-full text-left cursor-pointer rounded-2xl border p-4 transition ${
                 n.is_read ? 'bg-white border-slate-200' : 'bg-blue-50/60 border-blue-200 shadow-xs'
               }`}
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
-                    {!n.is_read && <span className="h-2 w-2 rounded-full bg-blue-600" />}
+                    {!n.is_read && <span className="h-2 w-2 rounded-full bg-blue-600" aria-hidden="true" />}
                     <span className="text-sm font-bold text-slate-900">{n.title}</span>
                   </div>
                   <p className="mt-1 text-xs text-slate-600">{n.message}</p>
                 </div>
                 <span className="text-[11px] text-slate-400 shrink-0">{new Date(n.created_at).toLocaleDateString()}</span>
               </div>
-            </div>
+            </button>
           ))}
         </div>
       )}

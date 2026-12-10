@@ -79,7 +79,7 @@ export function VerificationCenterPage({ user }: { user: User }) {
       </div>
 
       {feedback && (
-        <div className="rounded-xl bg-blue-50 border border-blue-200 px-4 py-3 text-sm text-blue-900 font-medium">
+        <div role="status" aria-live="polite" className="rounded-xl bg-blue-50 border border-blue-200 px-4 py-3 text-sm text-blue-900 font-medium">
           {feedback}
         </div>
       )}
@@ -130,10 +130,11 @@ export function VerificationCenterPage({ user }: { user: User }) {
                     <div className="space-y-4">
                       {v.questions.map((q, idx) => (
                         <div key={q.id} className="space-y-1.5">
-                          <label className="block text-xs font-semibold text-slate-800">
+                          <label htmlFor={`ver-${v.id}-${q.id}`} className="block text-xs font-semibold text-slate-800">
                             Question {idx + 1}: {q.question}
                           </label>
                           <input
+                            id={`ver-${v.id}-${q.id}`}
                             type="text"
                             value={answersMap[v.id]?.[q.id] || ''}
                             onChange={(e) =>
@@ -238,6 +239,7 @@ export function VerificationCenterPage({ user }: { user: User }) {
                     <div className="flex gap-2">
                       <input
                         type="text"
+                        aria-label="Coordination message"
                         value={chatDrafts[r.id] || ''}
                         onChange={(e) => setChatDrafts((prev) => ({ ...prev, [r.id]: e.target.value }))}
                         placeholder="Coordinate pickup time with finder/owner..."

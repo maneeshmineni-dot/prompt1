@@ -77,10 +77,11 @@ export function MyReportsPage() {
                     <button
                       type="button"
                       onClick={() => handleDelete(item.id)}
+                      aria-label={`Delete report ${item.title}`}
                       className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition"
                       title="Delete report"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>
                 </div>

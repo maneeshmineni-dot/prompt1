@@ -49,6 +49,7 @@ export function BrowseItemsPage() {
             <button
               key={t}
               type="button"
+              aria-pressed={typeFilter === t}
               onClick={() => setTypeFilter(t)}
               className={`rounded-xl px-3.5 py-2 text-xs font-semibold capitalize transition ${
                 typeFilter === t ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -59,6 +60,7 @@ export function BrowseItemsPage() {
           ))}
 
           <select
+            aria-label="Filter by category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium bg-white"
@@ -79,9 +81,10 @@ export function BrowseItemsPage() {
           className="flex gap-2"
         >
           <div className="relative flex-1 md:w-64">
-            <Search className="h-4 w-4 text-slate-400 absolute left-3 top-2.5" />
+            <Search className="h-4 w-4 text-slate-400 absolute left-3 top-2.5" aria-hidden="true" />
             <input
-              type="text"
+              type="search"
+              aria-label="Search items or locations"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search items or locations..."

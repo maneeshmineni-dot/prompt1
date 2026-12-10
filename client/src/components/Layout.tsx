@@ -65,8 +65,13 @@ export function Layout({
             <div className="text-[11px] text-slate-400">Smart Lost &amp; Found</div>
           </div>
         </div>
-        <button type="button" onClick={() => setMobileOpen(false)} className="lg:hidden text-slate-400 hover:text-white">
-          <X className="h-5 w-5" />
+        <button
+          type="button"
+          onClick={() => setMobileOpen(false)}
+          aria-label="Close navigation menu"
+          className="lg:hidden text-slate-400 hover:text-white"
+        >
+          <X className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
 
@@ -99,7 +104,7 @@ export function Layout({
         </div>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+      <nav aria-label="Primary navigation" className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
         {visibleNav.map((item) => {
           const Icon = item.icon;
           const active = activePage === item.key;
@@ -107,6 +112,7 @@ export function Layout({
             <button
               key={item.key}
               type="button"
+              aria-current={active ? 'page' : undefined}
               onClick={() => {
                 onNavigate(item.key);
                 setMobileOpen(false);
@@ -118,7 +124,7 @@ export function Layout({
               }`}
             >
               <span className="flex items-center gap-3">
-                <Icon className="h-4 w-4 shrink-0" />
+                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                 {item.label}
               </span>
               {item.badge && item.badge > 0 ? (
@@ -142,10 +148,11 @@ export function Layout({
           <button
             type="button"
             onClick={onLogout}
+            aria-label="Sign out"
             title="Sign out"
             className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white transition"
           >
-            <LogOut className="h-4 w-4" />
+            <LogOut className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -154,6 +161,12 @@ export function Layout({
 
   return (
     <div className="min-h-screen flex bg-slate-50">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-blue-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        Skip to main content
+      </a>
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block lg:w-64 lg:shrink-0 sticky top-0 h-screen">
         {SidebarContent}
@@ -174,9 +187,11 @@ export function Layout({
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
+              aria-label="Open navigation menu"
+              aria-expanded={mobileOpen}
               className="lg:hidden rounded-lg p-2 text-slate-600 hover:bg-slate-100"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
             <span className="text-sm font-semibold text-slate-800 capitalize">
               {visibleNav.find((n) => n.key === activePage)?.label || 'Dashboard'}
@@ -187,9 +202,10 @@ export function Layout({
             <button
               type="button"
               onClick={() => onNavigate('notifications')}
+              aria-label={`Notifications (${unreadNotifications} unread)`}
               className="relative rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-50 transition"
             >
-              <Bell className="h-4 w-4" />
+              <Bell className="h-4 w-4" aria-hidden="true" />
               {unreadNotifications > 0 && (
                 <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-rose-500 text-[10px] font-bold text-white flex items-center justify-center">
                   {unreadNotifications}
@@ -206,7 +222,7 @@ export function Layout({
           </div>
         </header>
 
-        <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto">{children}</main>
+        <main id="main-content" tabIndex={-1} className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto focus:outline-none">{children}</main>
       </div>
     </div>
   );

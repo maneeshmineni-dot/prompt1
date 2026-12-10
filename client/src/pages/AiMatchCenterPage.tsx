@@ -10,12 +10,19 @@ function ScoreBar({ label, score, icon: Icon }: { label: string; score: number; 
     <div className="space-y-1">
       <div className="flex items-center justify-between text-xs">
         <span className="flex items-center gap-1.5 font-medium text-slate-700">
-          <Icon className="h-3.5 w-3.5 text-slate-400" />
+          <Icon className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
           {label}
         </span>
         <span className="font-bold text-slate-900">{score}%</span>
       </div>
-      <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+      <div
+        role="progressbar"
+        aria-label={label}
+        aria-valuenow={score}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        className="h-2 w-full rounded-full bg-slate-100 overflow-hidden"
+      >
         <div className={`h-full rounded-full ${barColor}`} style={{ width: `${score}%` }} />
       </div>
     </div>
@@ -62,7 +69,7 @@ export function AiMatchCenterPage({ onNavigate }: { onNavigate: (page: PageKey) 
         </p>
       </div>
 
-      {error && <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">{error}</div>}
+      {error && <div role="alert" aria-live="assertive" className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">{error}</div>}
 
       {loading ? (
         <div className="h-64 rounded-2xl bg-white border border-slate-200 animate-pulse" />

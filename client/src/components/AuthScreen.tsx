@@ -128,7 +128,7 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
           </div>
 
           {error && (
-            <div className="mb-4 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+            <div role="alert" aria-live="assertive" className="mb-4 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
               {error}
             </div>
           )}
@@ -137,12 +137,14 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
             {mode === 'register' && (
               <>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Full Name</label>
+                  <label htmlFor="auth-name" className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Full Name</label>
                   <div className="relative">
-                    <UserIcon className="h-4 w-4 text-slate-400 absolute left-3.5 top-3" />
+                    <UserIcon className="h-4 w-4 text-slate-400 absolute left-3.5 top-3" aria-hidden="true" />
                     <input
+                      id="auth-name"
                       type="text"
                       required
+                      autoComplete="name"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Jordan Taylor"
@@ -151,10 +153,11 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Department / Affiliation</label>
+                  <label htmlFor="auth-dept" className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Department / Affiliation</label>
                   <div className="relative">
-                    <Building2 className="h-4 w-4 text-slate-400 absolute left-3.5 top-3" />
+                    <Building2 className="h-4 w-4 text-slate-400 absolute left-3.5 top-3" aria-hidden="true" />
                     <input
+                      id="auth-dept"
                       type="text"
                       value={department}
                       onChange={(e) => setDepartment(e.target.value)}
@@ -167,12 +170,14 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Email Address</label>
+              <label htmlFor="auth-email" className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Email Address</label>
               <div className="relative">
-                <Mail className="h-4 w-4 text-slate-400 absolute left-3.5 top-3" />
+                <Mail className="h-4 w-4 text-slate-400 absolute left-3.5 top-3" aria-hidden="true" />
                 <input
+                  id="auth-email"
                   type="email"
                   required
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full rounded-xl border border-slate-200 pl-10 pr-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -181,12 +186,14 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Password</label>
+              <label htmlFor="auth-password" className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Password</label>
               <div className="relative">
-                <Lock className="h-4 w-4 text-slate-400 absolute left-3.5 top-3" />
+                <Lock className="h-4 w-4 text-slate-400 absolute left-3.5 top-3" aria-hidden="true" />
                 <input
+                  id="auth-password"
                   type="password"
                   required
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full rounded-xl border border-slate-200 pl-10 pr-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"

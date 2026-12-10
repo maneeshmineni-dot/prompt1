@@ -58,7 +58,7 @@ app.use((err: Error, _req: express.Request, res: express.Response, _next: expres
   res.status(400).json({ error: err.message || 'Unexpected server error' });
 });
 
-if (!process.env.VERCEL) {
+if (!process.env.VERCEL && process.env.NODE_ENV !== 'test') {
   app.listen(PORT, () => {
     console.log(`ReclaimAI Server running on http://localhost:${PORT} (DB: ${getDbMode().toUpperCase()} | AI: ${getAiMode().toUpperCase()})`);
   });

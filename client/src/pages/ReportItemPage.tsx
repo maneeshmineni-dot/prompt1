@@ -147,20 +147,20 @@ export function ReportItemPage({ mode, onNavigate }: ReportItemPageProps) {
       </div>
 
       {error && (
-        <div className="mb-5 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">{error}</div>
+        <div role="alert" aria-live="assertive" className="mb-5 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">{error}</div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6 bg-white rounded-2xl border border-slate-200 p-6 lg:p-8 shadow-xs">
         {/* Image Upload */}
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">
+          <label htmlFor="item-images" className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">
             Upload Item Images (Max 5, JPEG/PNG/WEBP)
           </label>
-          <label className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 hover:border-blue-500 bg-slate-50/60 p-6 cursor-pointer transition">
-            <Upload className="h-7 w-7 text-blue-600 mb-2" />
+          <label htmlFor="item-images" className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 hover:border-blue-500 bg-slate-50/60 p-6 cursor-pointer transition">
+            <Upload className="h-7 w-7 text-blue-600 mb-2" aria-hidden="true" />
             <span className="text-sm font-medium text-slate-700">Click to upload item photos</span>
             <span className="text-xs text-slate-400 mt-0.5">Analyzed by Image Analysis Agent</span>
-            <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleFileChange} className="hidden" />
+            <input id="item-images" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleFileChange} className="sr-only" />
           </label>
           {previews.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-3">
@@ -173,8 +173,9 @@ export function ReportItemPage({ mode, onNavigate }: ReportItemPageProps) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">Item Name *</label>
+            <label htmlFor="item-title" className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">Item Name *</label>
             <input
+              id="item-title"
               type="text"
               required
               value={title}
@@ -185,8 +186,9 @@ export function ReportItemPage({ mode, onNavigate }: ReportItemPageProps) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">Category *</label>
+            <label htmlFor="item-category" className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">Category *</label>
             <select
+              id="item-category"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -201,10 +203,11 @@ export function ReportItemPage({ mode, onNavigate }: ReportItemPageProps) {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+          <label htmlFor="item-description" className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
             Public Appearance &amp; Distinguishing Description *
           </label>
           <textarea
+            id="item-description"
             required
             rows={3}
             value={description}
@@ -215,14 +218,15 @@ export function ReportItemPage({ mode, onNavigate }: ReportItemPageProps) {
         </div>
 
         <div className="rounded-xl bg-blue-50/70 border border-blue-200 p-4">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-900 mb-1.5">
-            <Lock className="h-3.5 w-3.5" />
+          <label htmlFor="item-private" className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-900 mb-1.5">
+            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
             Private Identifying Details (Hidden from Public Browsing)
-          </div>
+          </label>
           <p className="text-xs text-blue-800/80 mb-2.5">
             Only the Ownership Verification Agent uses this to ask non-revealing verification questions.
           </p>
           <textarea
+            id="item-private"
             rows={2}
             value={privateDetails}
             onChange={(e) => setPrivateDetails(e.target.value)}
@@ -233,10 +237,11 @@ export function ReportItemPage({ mode, onNavigate }: ReportItemPageProps) {
 
         {mode === 'found' && (
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+            <label htmlFor="item-storage" className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
               Current Storage Location (Optional)
             </label>
             <input
+              id="item-storage"
               type="text"
               value={storageLocation}
               onChange={(e) => setStorageLocation(e.target.value)}
@@ -248,11 +253,12 @@ export function ReportItemPage({ mode, onNavigate }: ReportItemPageProps) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
-              <MapPin className="inline h-3.5 w-3.5 mr-1" />
+            <label htmlFor="item-location" className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+              <MapPin className="inline h-3.5 w-3.5 mr-1" aria-hidden="true" />
               Location Name *
             </label>
             <input
+              id="item-location"
               type="text"
               required
               value={locationName}
@@ -261,11 +267,12 @@ export function ReportItemPage({ mode, onNavigate }: ReportItemPageProps) {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
-              <Calendar className="inline h-3.5 w-3.5 mr-1" />
+            <label htmlFor="item-occurred" className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+              <Calendar className="inline h-3.5 w-3.5 mr-1" aria-hidden="true" />
               Date &amp; Approximate Time *
             </label>
             <input
+              id="item-occurred"
               type="datetime-local"
               required
               value={occurredAt}

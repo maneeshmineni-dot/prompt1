@@ -89,7 +89,7 @@ export function AdminDashboardPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2">
+      <div role="tablist" aria-label="Admin sections" className="flex flex-wrap gap-2">
         {[
           { id: 'claims', label: `Claims & Verifications (${data.verifications.length})`, icon: FileCheck2 },
           { id: 'users', label: `Users (${data.users.length})`, icon: Users },
@@ -101,12 +101,14 @@ export function AdminDashboardPage() {
             <button
               key={t.id}
               type="button"
+              role="tab"
+              aria-selected={tab === t.id}
               onClick={() => setTab(t.id as typeof tab)}
               className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition ${
                 tab === t.id ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
               }`}
             >
-              <Icon className="h-4 w-4" />
+              <Icon className="h-4 w-4" aria-hidden="true" />
               {t.label}
             </button>
           );
@@ -187,12 +189,12 @@ export function AdminDashboardPage() {
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase">
               <tr>
-                <th className="px-5 py-3">Name</th>
-                <th className="px-5 py-3">Email</th>
-                <th className="px-5 py-3">Role</th>
-                <th className="px-5 py-3">Department</th>
-                <th className="px-5 py-3">Status</th>
-                <th className="px-5 py-3 text-right">Action</th>
+                <th scope="col" className="px-5 py-3">Name</th>
+                <th scope="col" className="px-5 py-3">Email</th>
+                <th scope="col" className="px-5 py-3">Role</th>
+                <th scope="col" className="px-5 py-3">Department</th>
+                <th scope="col" className="px-5 py-3">Status</th>
+                <th scope="col" className="px-5 py-3 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
